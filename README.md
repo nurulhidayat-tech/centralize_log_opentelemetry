@@ -1,6 +1,19 @@
-# Distributed Tracing — Order Barang
+# Centralized Logging & Distributed Tracing dengan OpenTelemetry
 
-Demo 5 microservice Node.js dengan **OpenTelemetry** distributed tracing, **Grafana Tempo** untuk penyimpanan trace, **Grafana** sebagai UI trace, dan **Elasticsearch + Kibana** untuk log terkorelasi.
+Demo 5 microservice Node.js dengan **OpenTelemetry** distributed tracing, **Grafana Tempo** untuk penyimpanan trace, **Grafana** sebagai UI trace, dan **Elasticsearch + Kibana** untuk log terkorelasi. Semua dijalankan via **Docker Compose** dengan satu perintah.
+
+<p align="left">
+  <img alt="OpenTelemetry" src="https://img.shields.io/badge/OpenTelemetry-0.52-425CC7?logo=opentelemetry&logoColor=white">
+  <img alt="Node.js" src="https://img.shields.io/badge/Node.js-Express-339933?logo=node.js&logoColor=white">
+  <img alt="Grafana" src="https://img.shields.io/badge/Grafana-Tempo-F46800?logo=grafana&logoColor=white">
+  <img alt="Elasticsearch" src="https://img.shields.io/badge/Elasticsearch-Kibana-005571?logo=elasticsearch&logoColor=white">
+  <img alt="Docker" src="https://img.shields.io/badge/Docker-Compose-2496ED?logo=docker&logoColor=white">
+  <img alt="License" src="https://img.shields.io/badge/License-MIT-green">
+</p>
+
+> Satu request order menghasilkan **satu trace ID** yang sama di seluruh rantai service, dan trace ID itu juga ikut di setiap log — sehingga log (Kibana) dan trace (Grafana) bisa saling dikorelasikan.
+
+![Distributed trace waterfall di Grafana Tempo](screenshoot/trace-waterfall.png)
 
 ---
 
@@ -15,7 +28,25 @@ Demo 5 microservice Node.js dengan **OpenTelemetry** distributed tracing, **Graf
 7. [Penjelasan Setiap File](#penjelasan-setiap-file)
 8. [Menjalankan](#menjalankan)
 9. [Test & Verifikasi](#test--verifikasi)
-10. [Stop & Cleanup](#stop--cleanup)
+10. [Screenshot](#screenshot)
+11. [Stop & Cleanup](#stop--cleanup)
+12. [Lisensi](#lisensi)
+
+---
+
+## Quick Start
+
+```bash
+git clone https://github.com/nurulhidayat-tech/centralize_log_opentelemetry.git
+cd centralize_log_opentelemetry
+docker compose up --build -d
+
+# tunggu ~1-2 menit hingga Elasticsearch healthy, lalu:
+chmod +x scripts/test-order.sh
+./scripts/test-order.sh
+```
+
+Buka **Grafana** di http://localhost:3300 dan **Kibana** di http://localhost:5601.
 
 ---
 
@@ -388,6 +419,22 @@ curl -X POST http://localhost:3000/api/orders \
 
 ---
 
+## Screenshot
+
+**Pencarian trace di Grafana (Tempo)** — daftar trace dari `api-gateway` dengan durasinya:
+
+![Tempo search](screenshoot/tempo-search.png)
+
+**Detail trace (waterfall)** — satu request menyebar ke 5 service, lengkap dengan timing tiap span. Panel kanan menampilkan contoh trace error (status `408`):
+
+![Trace detail split view](screenshoot/trace-detail-split.png)
+
+**Log terpusat di Kibana (Elasticsearch)** — semua log dari kelima service dalam satu tempat, dengan field `trace_id`/`span_id` untuk korelasi ke Grafana:
+
+![Kibana logs](screenshoot/kibana-logs.png)
+
+---
+
 ## Stop & Cleanup
 
 ```bash
@@ -395,3 +442,9 @@ docker compose down -v
 ```
 
 Flag `-v` menghapus volume Elasticsearch dan Tempo (data log & trace ikut terhapus).
+
+---
+
+## Lisensi
+
+Proyek ini dirilis di bawah lisensi **MIT** — lihat file [LICENSE](LICENSE) untuk detail lengkap.
